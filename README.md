@@ -26,5 +26,8 @@ npm run preview   # drafts included, http://localhost:4173
 npm run deploy    # needs `npx wrangler login` once
 ```
 
+`www/` is a separate Worker that redirects www.alextes.me here. It only needs
+deploying when it changes: `npx wrangler deploy -c www/wrangler.jsonc`.
+
 The homepage drawing comes from [interference](https://github.com/alextes/interference):
 plane waves from evenly spaced directions, added together.
