@@ -22,6 +22,7 @@ canvas{position:absolute;top:0;right:0;width:100%;height:100svh;z-index:-1}
 .posts{max-width:460px}.posts li{grid-template-columns:minmax(0,1fr)}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:14px 22px;color:var(--dim)}
 footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
+.ring{display:inline-flex}.ring a{justify-content:center;min-width:32px;padding-inline:6px}.ring img{filter:invert(1);opacity:.7}.ring a:hover img{opacity:1}
 .full{margin-left:auto}
 footer button{min-height:44px;padding:0;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}
 footer button:hover{color:var(--warm)}

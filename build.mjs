@@ -22,6 +22,11 @@ const projects = [
   ["interference", "https://github.com/alextes/interference", "overlapping waves, like the ones here"],
 ];
 
+// Castor Ridens, a webring of friends. The id must match the one in the ring's member list.
+const ring = "https://www.edwinwenink.xyz/castor-ridens/";
+const ringId = "alex";
+const webring = `<span class="ring"><a href="${ring}${ringId}/previous" title="Previous in Castor Ridens" aria-label="Previous site in the Castor Ridens webring">←</a><a href="${ring}" title="Castor Ridens webring"><img src="${ring}logo.svg" alt="Castor Ridens" width="32" height="20"></a><a href="${ring}${ringId}/next" title="Next in Castor Ridens" aria-label="Next site in the Castor Ridens webring">→</a></span>`;
+
 const posts = [];
 for (const file of (await readdir("posts")).filter((f) => f.endsWith(".md"))) {
   const m = (await readFile(`posts/${file}`, "utf8")).match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
@@ -51,7 +56,7 @@ const page = ({ title, description, path, body, script = "", extra = "" }) => `<
 </head>
 <body>
 ${body}
-<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}<span class="full">${fullName}</span>${extra}</footer>
+<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}${webring}<span class="full">${fullName}</span>${extra}</footer>
 ${script}</body>
 </html>
 `;
