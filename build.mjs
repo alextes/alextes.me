@@ -64,8 +64,7 @@ const out = {
     script: `<script src="/waves.js"></script>\n`,
     body: `<header class="hero pad"><canvas aria-hidden="true"></canvas><button type="button" hidden aria-label="Change the number of waves"></button><h1>${name}</h1></header>
 <main class="home pad">
-<section class="about"><p>I usually go by Alex. I make small tools, mostly in Rust, and increasingly together with AI.</p><p>The easiest way to reach me is <a href="https://t.me/smilingalex">Telegram</a>.</p></section>
-${posts.length ? `<section><h2>Writing</h2>${list(posts.map((p) => [p.title, `/${p.slug}/`, p.summary, day(p.date)]))}</section>\n` : ""}<section${posts.length ? ' class="wide"' : ""}><h2>Things I've made</h2>${list(projects)}</section>
+${posts.length ? `<section><h2>Writing</h2>${list(posts.map((p) => [p.title, `/${p.slug}/`, p.summary, day(p.date)]))}</section>\n` : ""}<section${posts.length ? "" : ' class="wide"'}><h2>Things I've made</h2>${list(projects)}</section>
 </main>`,
   }),
   "404.html": page({ title: "Page not found", path: "/404", description: "Page not found.", body: `${top}<main><article class="pad"><h1>Nothing here</h1><p>This page doesn't exist, or it moved. <a href="/">Back to the homepage</a>.</p></article></main>` }),

@@ -18,14 +18,13 @@ a:hover{text-decoration-thickness:2px}
 .hero button{position:absolute;z-index:2;top:16px;right:max(6vw,20px);min-height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--deep);color:var(--foam);font:500 15px Familjen,Arial,sans-serif;cursor:pointer}
 .hero button:hover{background:#0d4a53}.hero :focus-visible{outline-color:var(--foam)}
 .home{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px 9vw;padding-block:clamp(36px,5vw,72px);max-width:1360px}
-.home .about{font-size:clamp(20px,1.8vw,24px);line-height:1.5}
-.about p{margin:0 0 1em;max-width:34em}
 h2{font-size:26px;font-weight:600;margin-bottom:18px}
 .list{list-style:none;margin:0;padding:0}
 .list li{padding:14px 0;border-top:1px solid var(--rule)}
 .list a{font-family:Familjen,Arial,sans-serif;font-weight:600;font-size:20px}
 .list p{margin:2px 0 0;font-size:16px;line-height:1.5;color:var(--soft)}
 .wide{grid-column:1/-1}
+.wide .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));column-gap:9vw}
 .when{color:var(--soft);font-size:16px}
 .top{padding-block:16px;background:var(--deep)}
 .top a{color:var(--foam);text-decoration:none;font-weight:600;display:inline-flex;align-items:center;min-height:44px}
