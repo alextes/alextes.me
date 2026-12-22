@@ -3,7 +3,8 @@ import { dirname } from "node:path";
 import { marked } from "marked";
 
 const site = "https://alextes.me";
-const name = "Alexander Tesfamichael";
+const name = "Alex";
+const fullName = "Alexander Tesfamichael";
 const drafts = process.argv.includes("--drafts");
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const day = (d) => new Date(d + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -50,7 +51,7 @@ const page = ({ title, description, path, body, script = "", extra = "" }) => `<
 </head>
 <body>
 ${body}
-<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}${extra}</footer>
+<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}<span class="full">${fullName}</span>${extra}</footer>
 ${script}</body>
 </html>
 `;
@@ -60,12 +61,12 @@ const top = `<nav class="top pad"><a href="/">${name}</a></nav>`;
 const out = {
   "index.html": page({
     title: name, path: "/",
-    description: `The personal site of ${name}: writing and projects.`,
+    description: `The personal site of ${fullName}: writing and projects.`,
     script: `<script src="/waves.js"></script>\n`,
     extra: `<button type="button" hidden aria-label="Change the number of waves"></button>`,
     body: `<canvas aria-hidden="true"></canvas>
 <main class="home pad">
-<h1>${name.split(" ").map((w) => `<span>${w}</span>`).join(" ")}</h1>
+<h1>${name}</h1>
 ${posts.length ? `<section><h2>writing</h2>${list(posts.map((p) => [p.title, `/${p.slug}/`, p.summary, day(p.date)]))}</section>\n` : ""}<section><h2>projects</h2>${list(projects)}</section>
 </main>`,
   }),

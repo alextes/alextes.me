@@ -13,17 +13,17 @@ a:hover{color:var(--cool)}
 .pad{padding-inline:max(6vw,20px)}
 canvas{position:absolute;top:0;right:0;width:100%;height:100svh;z-index:-1}
 .home{flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(36px,6vh,64px);padding-block:72px 40px}
-.home h1{font-size:clamp(36px,5.4vw,72px);text-transform:uppercase}
-.home h1 span{display:block}
+.home h1{font-size:clamp(68px,10vw,136px);line-height:.85;margin-left:-.03em;text-transform:uppercase}
 .home h2{font-size:13px;font-weight:400;color:var(--dim);margin:0 0 6px}
 .list{list-style:none;margin:0;padding:0;max-width:600px}
 .list li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:0 20px;padding:9px 0}
 .list a{text-decoration:none}.list a:hover{text-decoration:underline}
 .list p{margin:0;color:var(--dim)}
-.posts li{grid-template-columns:minmax(0,1fr)}
+.posts{max-width:460px}.posts li{grid-template-columns:minmax(0,1fr)}
 footer{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;padding-block:14px 22px;color:var(--dim)}
 footer a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
-footer button{margin-left:auto;min-height:44px;padding:0;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}
+.full{margin-left:auto}
+footer button{min-height:44px;padding:0;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer}
 footer button:hover{color:var(--warm)}
 .top{padding-block:16px}
 .top a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;color:var(--dim)}
@@ -35,4 +35,4 @@ article img{max-width:100%;height:auto}article pre{overflow-x:auto;font-size:14p
 article blockquote{margin:1.5em 0;padding-left:1.4em;font-style:italic;color:var(--dim)}
 .foot{margin-top:auto}
 @media(max-width:760px),(max-aspect-ratio:21/20){canvas{height:62svh}.home{justify-content:flex-start;padding-top:50svh}}
-@media(max-width:480px){.list li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.full{order:1;flex-basis:100%;margin:8px 0 0}footer button{margin-left:auto}.list li{grid-template-columns:minmax(0,1fr)}}
