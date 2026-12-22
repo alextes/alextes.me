@@ -15,10 +15,10 @@ const links = [
   ["Telegram", "https://t.me/smilingalex"],
 ];
 const projects = [
-  ["braid", "https://github.com/alextes/braid", "An issue tracker that lives in your repo, made for working with several agents at once."],
-  ["ava", "https://github.com/alextes/ava", "A personal AI assistant that lives on your machine and talks to you over Telegram."],
-  ["sim", "https://github.com/alextes/sim", "A simulated 4X universe, in Rust."],
-  ["interference", "https://github.com/alextes/interference", "Mandala-like drawings from overlapping waves. The one above is made the same way."],
+  ["braid", "https://github.com/alextes/braid", "issue tracker for agents, inside your repo"],
+  ["ava", "https://github.com/alextes/ava", "personal AI assistant, over Telegram"],
+  ["sim", "https://github.com/alextes/sim", "simulated 4X universe"],
+  ["interference", "https://github.com/alextes/interference", "overlapping waves, like the ones here"],
 ];
 
 const posts = [];
@@ -32,7 +32,7 @@ for (const file of (await readdir("posts")).filter((f) => f.endsWith(".md"))) {
 }
 posts.sort((a, b) => b.date.localeCompare(a.date));
 
-const page = ({ title, description, path, body, script = "" }) => `<!doctype html>
+const page = ({ title, description, path, body, script = "", extra = "" }) => `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -45,26 +45,28 @@ const page = ({ title, description, path, body, script = "" }) => `<!doctype htm
 <link rel="canonical" href="${site}${path}">
 <link rel="icon" href="/favicon.ico">
 <link rel="alternate" type="application/rss+xml" title="${name}" href="/feed.xml">
-<link rel="preload" href="/fonts/familjen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 </head>
 <body>
 ${body}
-<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}</footer>
+<footer class="pad">${[...links, ...(posts.length ? [["RSS", "/feed.xml"]] : [])].map(([t, h]) => `<a href="${h}">${t}</a>`).join("")}${extra}</footer>
 ${script}</body>
 </html>
 `;
-const list = (items) => `<ul class="list">${items.map(([t, h, d, w]) => `<li><a href="${h}">${esc(t)}</a><p>${w ? `<span class="when">${w}.</span> ` : ""}${esc(d)}</p></li>`).join("")}</ul>`;
+const list = (items) => `<ul class="list${items[0][3] ? " posts" : ""}">${items.map(([t, h, d, w]) => `<li><a href="${h}">${esc(t)}</a><p>${w ? `<span class="when">${w}.</span> ` : ""}${esc(d)}</p></li>`).join("")}</ul>`;
 const top = `<nav class="top pad"><a href="/">${name}</a></nav>`;
 
 const out = {
   "index.html": page({
     title: name, path: "/",
-    description: `The personal site of ${name}: writing, and small tools.`,
+    description: `The personal site of ${name}: writing and projects.`,
     script: `<script src="/waves.js"></script>\n`,
-    body: `<header class="hero pad"><canvas aria-hidden="true"></canvas><button type="button" hidden aria-label="Change the number of waves"></button><h1>${name}</h1></header>
+    extra: `<button type="button" hidden aria-label="Change the number of waves"></button>`,
+    body: `<canvas aria-hidden="true"></canvas>
 <main class="home pad">
-${posts.length ? `<section><h2>Writing</h2>${list(posts.map((p) => [p.title, `/${p.slug}/`, p.summary, day(p.date)]))}</section>\n` : ""}<section${posts.length ? "" : ' class="wide"'}><h2>Things I've made</h2>${list(projects)}</section>
+<h1>${name.split(" ").map((w) => `<span>${w}</span>`).join(" ")}</h1>
+${posts.length ? `<section><h2>writing</h2>${list(posts.map((p) => [p.title, `/${p.slug}/`, p.summary, day(p.date)]))}</section>\n` : ""}<section><h2>projects</h2>${list(projects)}</section>
 </main>`,
   }),
   "404.html": page({ title: "Page not found", path: "/404", description: "Page not found.", body: `${top}<main><article class="pad"><h1>Nothing here</h1><p>This page doesn't exist, or it moved. <a href="/">Back to the homepage</a>.</p></article></main>` }),

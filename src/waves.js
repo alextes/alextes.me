@@ -2,16 +2,19 @@
 // From github.com/alextes/interference.
 {
   const canvas = document.querySelector("canvas");
-  const button = document.querySelector(".hero button");
+  const button = document.querySelector("footer button");
   const gl = canvas.getContext("webgl2", { antialias: false });
   if (gl) {
     const vs = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p,0.,1.); }`;
     const fs = `#version 300 es
 precision highp float;
-out vec4 o; uniform vec2 res; uniform float t; uniform int n;
+out vec4 o; uniform vec2 res; uniform float t; uniform int n; uniform bool wide;
 void main(){
-  vec2 r = (gl_FragCoord.xy - res*vec2(.5,.56)) / min(res.y, res.x*1.1) * 62.;
+  float unit = wide ? res.y : min(res.x, res.y);
+  vec2 c0 = wide ? vec2(res.x - unit*.52, res.y*.5) : res*vec2(.5,.54);
+  vec2 q = (gl_FragCoord.xy - c0)/unit;
+  vec2 r = q*118.;
   vec2 s = vec2(0.);
   for(int i=0;i<24;i++){
     if(i>=n) break;
@@ -19,10 +22,12 @@ void main(){
     float ph = dot(vec2(cos(a),sin(a)), r) + t*sin(a*2.+1.);
     s += vec2(cos(ph), sin(ph));
   }
-  float v = pow(dot(s,s)/float(n*n), .62);
-  vec3 deep = vec3(.024,.204,.231), coral = vec3(1.,.47,.37), foam = vec3(1.,.89,.85);
-  vec3 c = mix(deep, coral, smoothstep(.06,.5,v));
-  o = vec4(mix(c, foam, smoothstep(.5,.95,v)), 1.);
+  float v = dot(s,s)/float(n*n);
+  float d = length(q);
+  float fade = 1. - smoothstep(.12,.5,d);
+  vec3 tint = mix(vec3(.784,.42,.847), vec3(.208,.831,.757), smoothstep(-.32,.32,q.x+q.y*.35));
+  vec3 c = tint*pow(v,.85)*1.25 + vec3(.9)*smoothstep(.45,1.,v);
+  o = vec4(vec3(.027,.031,.043) + c*fade, 1.);
 }`;
     const prog = gl.createProgram();
     for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
@@ -38,9 +43,11 @@ void main(){
     const p = gl.getAttribLocation(prog, "p");
     gl.enableVertexAttribArray(p);
     gl.vertexAttribPointer(p, 2, gl.FLOAT, false, 0, 0);
-    const u = Object.fromEntries(["res", "t", "n"].map((k) => [k, gl.getUniformLocation(prog, k)]));
+    const u = Object.fromEntries(["res", "t", "n", "wide"].map((k) => [k, gl.getUniformLocation(prog, k)]));
 
     const counts = [12, 7, 5, 16, 9];
+    // Same condition as the stacked layout in site.css.
+    const stacked = matchMedia("(max-width:760px),(max-aspect-ratio:21/20)");
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     let which = 0, time = 0, last = 0, frame = 0, visible = true;
 
@@ -49,6 +56,7 @@ void main(){
       gl.uniform2f(u.res, canvas.width, canvas.height);
       gl.uniform1f(u.t, time);
       gl.uniform1i(u.n, counts[which]);
+      gl.uniform1i(u.wide, stacked.matches ? 0 : 1);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     };
     const tick = (now) => {
@@ -64,7 +72,7 @@ void main(){
     const label = () => (button.textContent = `${counts[which]} waves`);
 
     new ResizeObserver(() => {
-      const d = Math.min(devicePixelRatio, 1.5);
+      const d = Math.min(devicePixelRatio, 2);
       canvas.width = Math.round(canvas.clientWidth * d);
       canvas.height = Math.round(canvas.clientHeight * d);
       draw();
