@@ -97,10 +97,11 @@ code{display:block;margin-top:12px;font:14px/1.5 "JetBrains Mono",ui-monospace,m
 <h2>Sometimes the binary splits</h2>
 <p>Work and kids draw on the same two people, and what's left for each other can run out. Then the two suns let go, and each becomes the center of a smaller system.</p>
 <p>The children still belong to both. So they swing: a week around one, a week around the other, in one long figure eight.</p>
+<p>The week ends when it ends, ready or not. The best you can do is catch them well.</p>
 </section>
-<section data-kids="7,5,6" data-homes="3">
+<section data-kids="6,4,5" data-homes="3">
 <h2>And sometimes a new one forms</h2>
-<p>In the weeks without kids there's suddenly room. Two people can get close, and a new binary has time to settle. Then the children come back, hers too, and it opens up to carry them.</p>
+<p>In the weeks without kids there's suddenly room. Two people can get close, and a new binary has time to settle. It can happen on both sides, so one pair draws together while the other opens up to carry the children, sometimes a stepchild too.</p>
 <p>I don't think it's free. Half of the time, one of a child's closest pulls is far away. But it can also be how a steady center comes back.</p>
 </section>
 <section data-kids="21,18">
@@ -130,7 +131,7 @@ code{display:block;margin-top:12px;font:14px/1.5 "JetBrains Mono",ui-monospace,m
 <div><dt>Held closely, orbiting fast</dt><dd>More attention means a shorter, quicker orbit. Less means a longer, slower one. This part is almost Kepler.</dd><code>speed around ∝ distance^(−3/2)</code></div>
 <div><dt>Growing up is gaining gravity</dt><dd>Somewhere around six, a child starts to be able to hold someone smaller. By their teens they can be a small sun.</dd><code>needs a gap of at least four years</code></div>
 </dl>
-<p class="end">None of the scenes above are choreographed. You're seeing these rules run. I put two things in by hand. A new baby leans more on one parent, and the first child moving over to the other one follows from that. And after a split, I chose where the homes are and whose week it is. The numbers are made up, though, and families are surely stranger than four laws. If yours moves differently, I'd love to hear how (:</p>
+<p class="end">None of the scenes above are choreographed. You're seeing these rules run. I put two things in by hand. A new baby leans more on one parent, and the first child moving over to the other one follows from that. And after a split, I chose where the homes are and whose week it is. The children cross when their own orbit brings them closest. The numbers are made up, though, and families are surely stranger than four laws. If yours moves differently, I'd love to hear how (:</p>
 </div></section>
 </main>
 <script>
@@ -140,21 +141,21 @@ const TINT=['#d58ae2','#35d4c1','#93a0ff'],KID=['#fff3d6','#ffc46b','#ff8f7a','#
 const NAMES=['first','second','third','fourth','fifth','sixth'];
 const still=matchMedia('(prefers-reduced-motion: reduce)'),stacked=matchMedia('(max-width:859px)');
 const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
-const body=(id,name,tint)=>({id,name,tint,x:0,y:0,vx:0,vy:0,age:30,goal:30,on:0,want:0,at:0,m:1,trail:[]});
-const mom=body('m','mom',TINT[0]),dad=body('d','dad',TINT[1]),gran=body('g','grandparent',TINT[2]),mate=body('p','partner','#ffd76a'),ex=body('q','their dad','#7fa8c9');
+const body=(id,name,tint)=>({id,name,tint,x:0,y:0,vx:0,vy:0,age:30,goal:30,on:0,want:0,at:0,side:0,wait:0,m:1,trail:[]});
+const mom=body('m','mom',TINT[0]),dad=body('d','dad',TINT[1]),gran=body('g','grandparent',TINT[2]),mate=body('p','partner','#ffd76a'),ex=body('q','other dad','#7fa8c9'),mate2=body('n','partner','#a7e08f');
 const kids=NAMES.map((n,i)=>body('k'+i,n,KID[i]));
-const all=[mom,dad,gran,mate,ex,...kids];
+const all=[mom,dad,gran,mate,ex,mate2,...kids];
 mom.on=mom.want=dad.on=dad.want=1;mom.days=dad.days=0;mom.x=-.6;dad.x=.6;mom.vy=-.5;dad.vy=.5;
 let near=0,box={ages:[4,1],gran:false},inBox=false,playing=false;
 
 // --- the laws ---
 const need=a=>1.5*Math.exp(-a/5.5);
-const room=b=>b===mom||b===dad||b===mate||b===ex?1:b===gran?.6:.6*smooth(5,14,b.age)*(1-smooth(17,22,b.age));
+const room=b=>b===mom||b===dad||b===mate||b===ex||b===mate2?1:b===gran?.6:.6*smooth(5,14,b.age)*(1-smooth(17,22,b.age));
 const job=b=>.1*(b.days||0);   // a working day a week is a tenth of a parent
 // after a split a child is held by whoever is there this week, and a little by the parent who isn't
-const WEEK=11;let homes=0,clock=0;
+const WEEK=26;const TOWN=5.8;let homes=0,clock=0;
 const hers=k=>homes===3&&k===kids[2],away=k=>hers(k)?ex:mom;
-const here=(c,k)=>!homes||c.id[0]==='k'?1:c===away(k)?Math.max(.05,k.at):c===dad||c===mate?Math.max(c===(hers(k)?mate:dad)?.05:0,1-k.at):0;
+const here=(c,k)=>!homes||c.id[0]==='k'?1:c===away(k)?Math.max(.05,k.at):c===mate2?(hers(k)?0:k.at):c===dad||c===mate?Math.max(c===(hers(k)?mate:dad)?.05:0,1-k.at):0;
 const close=(c,k)=>{
   if(homes)return c===away(k)||c===(hers(k)?mate:dad)?1:.5;
   if(c===gran)return .5;
@@ -163,7 +164,7 @@ const close=(c,k)=>{
   return 1+lean*Math.exp(-k.age/1.5);
 };
 function hold(){            // who gives how much to whom
-  const ks=kids.filter(k=>k.on>.01),cs=[mom,dad,gran,mate,ex,...ks].filter(c=>c.on>.01&&room(c)>.01);
+  const ks=kids.filter(k=>k.on>.01),cs=[mom,dad,gran,mate,ex,mate2,...ks].filter(c=>c.on>.01&&room(c)>.01);
   let T=ks.map(k=>cs.map(()=>0));
   for(let n=0;n<40;n++){
     const load=cs.map((p,c)=>ks.reduce((s,_,k)=>s+T[k][c],job(p)));
@@ -180,14 +181,14 @@ function relate(){
   held=hold();const{ks,cs,T}=held,W=new Map(),put=(a,b,w)=>{const k=[a.id,b.id].sort().join();W.set(k,{a,b,w:Math.min(1,(W.get(k)?.w||0)+w)})};
   const left=c=>{const j=cs.indexOf(c);return Math.max(0,1-ks.reduce((s,_,k)=>s+T[k][j],job(c)))};
   const pair=(a,b)=>put(a,b,(.1+.75*Math.sqrt(left(a)*left(b)))*Math.min(a.on,b.on));
-  if(!homes)pair(mom,dad);else if(mate.on>.01)pair(dad,mate);
+  if(!homes)pair(mom,dad);else{if(mate.on>.01)pair(dad,mate);if(mate2.on>.01)pair(mom,mate2)}
   if(gran.on>.01){put(gran,mom,.07*gran.on);put(gran,dad,.07*gran.on)}
   ks.forEach((k,i)=>cs.forEach((c,j)=>{if(T[i][j]>.004)put(c,k,T[i][j])}));
   ks.forEach((a,i)=>ks.slice(i+1).forEach(b=>put(a,b,(.03+.12*Math.exp(-Math.abs(a.age-b.age)/3))*a.on*b.on*(homes?1-Math.abs(a.at-b.at)*(away(a)===away(b)?1:0)-(away(a)===away(b)?0:Math.max(a.at,b.at)):1))));
   bonds=[...W.values()];
-  if(homes)for(const b of bonds)if(b.a===mom||b.a===ex)b.spin=-1;      // the other home turns the other way
-  if(homes)bonds.push({a:dad,b:mom,w:0,apart:homes===3?5.4:4.6});
-  if(homes===3&&ex.on>.01&&mate.on>.01)bonds.push({a:mate,b:ex,w:0,apart:5.4},{a:mom,b:ex,w:0,apart:10.4});
+  if(homes)for(const b of bonds)if(b.a===mom||b.a===ex||b.a===mate2)b.spin=-1;      // the other home turns the other way
+  if(homes)bonds.push({a:dad,b:mom,w:0,apart:homes===3?TOWN:4.6});
+  if(homes===3&&ex.on>.01&&mate.on>.01)bonds.push({a:mate,b:ex,w:0,apart:TOWN},{a:mom,b:ex,w:0,apart:TOWN*1.94});
   for(const b of all)b.m=b.id[0]==='k'?Math.max(.05,b.on)*(.45+1.1*need(b.age)):Math.max(.05,b.on)*(homes?6:1);
 }
 
@@ -196,7 +197,7 @@ const live=()=>all.filter(b=>b.on>.01);
 function step(h){
   for(const b of all){
     if(b.want&&b.on<=.01&&b.id[0]==='k'){b.x=(mom.x+dad.x)/2+.02;b.y=(mom.y+dad.y)/2;b.vx=(mom.vx+dad.vx)/2;b.vy=(mom.vy+dad.vy)/2;b.age=b.goal;b.trail=[]}
-    if(b.want&&b.on<=.01&&(b===mate||b===ex)){const f=b===mate?1.2:3.5,d=Math.hypot(dad.x-mom.x,dad.y-mom.y)||1;b.x=dad.x+(dad.x-mom.x)/d*f;b.y=dad.y+(dad.y-mom.y)/d*f;b.vx=b.vy=0;b.trail=[]}
+    if(b.want&&b.on<=.01&&(b===mate||b===ex||b===mate2)){const f=b===mate?1.2:b===ex?3.5:-1.2,d=Math.hypot(dad.x-mom.x,dad.y-mom.y)||1,o=b===mate2?mom:dad;b.x=o.x+(dad.x-mom.x)/d*f;b.y=o.y+(dad.y-mom.y)/d*f;b.vx=b.vy=0;b.trail=[]}
     if(b.want&&b.on<=.01&&b===gran){b.x=mom.x+2.5;b.y=mom.y+1.5;b.vx=b.vy=0;b.trail=[]}
     b.on+=(b.want-b.on)*(1-Math.exp(-h*1.4));if(!b.want&&b.on<.01)b.on=0;
     b.age+=(b.goal-b.age)*(1-Math.exp(-h*1.1));b.ax=b.ay=0;
@@ -204,7 +205,7 @@ function step(h){
   const L=live();
   for(const{a,b,w,spin=1,apart}of bonds){
     const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001,ux=dx/d,uy=dy/d;
-    const len=apart||.85*(w+.03)**-.65,turn=apart?0:spin*1.15*len**-1.5*len,k=apart?1:homes?w*1.5:w**1.4;
+    const len=apart||.85*(w+.03)**-.65,turn=apart?0:spin*1.15*len**-1.5*len,k=apart?1:homes?w:w**1.4;
     const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy,tv=-(b.vx-a.vx)*uy+(b.vy-a.vy)*ux;
     const fr=k*(-7*Math.max(-2,Math.min(homes?.6:2,d-len))-2.4*rv),ft=k*2.4*(turn-tv);
     const fx=fr*ux-ft*uy,fy=fr*uy+ft*ux;
@@ -220,11 +221,20 @@ function step(h){
 }
 let tick=0,reach=1.4;
 function advance(h){
-  if(homes){clock+=h;const at=Math.floor(clock/WEEK)%2;for(const k of kids)k.at+=(at-k.at)*(1-Math.exp(-h*2))}
+  if(homes){clock+=h;const due=Math.floor(clock/WEEK)%2;
+    for(const k of kids)if(k.on>.01){              // the calendar says when, the orbit picks the moment
+      if(k.side!==due&&(k.wait+=h)>1){
+        const home=k.side?[away(k),...(away(k)===mom&&mate2.on>.5?[mate2]:[])]:mate.on>.5?[dad,mate]:[dad],to=k.side?(hers(k)?mate:dad):away(k);
+        const x=home.reduce((s,b)=>s+b.x,0)/home.length,y=home.reduce((s,b)=>s+b.y,0)/home.length;
+        const ax=k.x-x,ay=k.y-y,bx=to.x-x,by=to.y-y,facing=(ax*bx+ay*by)/(Math.hypot(ax,ay)*Math.hypot(bx,by)||1);
+        if(facing>.75||k.wait>20){k.side=due;k.wait=0}
+      }
+      k.at+=(k.side-k.at)*(1-Math.exp(-h*1.2));
+    }}
   if(playing&&inBox){box.ages=box.ages.map(a=>Math.min(25,a+h*.8));if(box.ages.every(a=>a>=25))setPlay(false);aim();readout()}
   if(tick%4===0)relate();
   step(h);
-  if(tick++%3===0)for(const b of live()){b.trail.push(b.x,b.y);const keep=homes&&b.id[0]==='k'?Math.round(WEEK*2*20)*2:300;if(b.trail.length>keep)b.trail.splice(0,b.trail.length>keep+2?4:2)}
+  if(tick++%3===0)for(const b of live()){b.trail.push(b.x,b.y);const keep=homes&&b.id[0]==='k'?Math.round(28*20)*2:300;if(b.trail.length>keep)b.trail.splice(0,b.trail.length>keep+2?4:2)}
   const far=Math.max(1,...live().map(b=>Math.hypot(b.x,b.y)*Math.min(1,b.on*2)));
   reach+=(far-reach)*(1-Math.exp(-h*(far>reach?2.2:.5)));
 }
@@ -283,16 +293,23 @@ function draw(){
     cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x+5,y);cx.moveTo(x,y-5);cx.lineTo(x,y+5);cx.stroke();
   }
   cx.font='13px "JetBrains Mono",ui-monospace,monospace';cx.textBaseline='middle';
-  const big=Math.min(1.25,Math.max(.8,span/230));
+  const tags=[],big=Math.min(1.25,Math.max(.8,span/230));
   for(const b of L){
     const x=px(b.x),y=py(b.y),r=big*b.on*(b.id[0]==='k'?5.5+8.5*smooth(0,18,b.age):15);
     cx.globalAlpha=1;const g=cx.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y,r*1.05);
     g.addColorStop(0,'#fff');g.addColorStop(.35,b.tint);g.addColorStop(1,'#07080b');
     cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
     cx.globalAlpha=.9;cx.strokeStyle=b.tint;cx.lineWidth=1;cx.stroke();
-    const text=b.id[0]==='k'?`${hers(b)?'her child':b.name}, ${Math.round(b.age)}`:b.name,w=cx.measureText(text).width;
-    const right=x+r+9+w<W-6;cx.globalAlpha=b.on;cx.textAlign=right?'left':'right';
-    const lx=right?x+r+9:x-r-9;cx.lineWidth=4;cx.strokeStyle='#07080b';cx.strokeText(text,lx,y);cx.fillStyle='#e8ecf2';cx.fillText(text,lx,y);
+    const text=b.id[0]==='k'?`${hers(b)?'stepchild':b.name}, ${Math.round(b.age)}`:b.name,w=cx.measureText(text).width;
+    tags.push({b,text,r,spots:[[x+r+9,y],[x-r-9-w,y],[x-w/2,y+r+13],[x-w/2,y-r-13]].map(([l,t])=>({l,t,w})),x,y});
+  }
+  const hit=(s,o)=>s.l<o.l+o.w+4&&o.l<s.l+s.w+4&&Math.abs(s.t-o.t)<15,put=[];
+  for(const g of tags){                                // names last, on the first free side, staying put if they can
+    const cost=s=>(s.l<6||s.l+s.w>W-6||s.t<10||s.t>H-10?9:0)+put.filter(o=>hit(s,o)).length*4+tags.filter(o=>o!==g&&o.x+o.r>s.l&&o.x-o.r<s.l+s.w&&Math.abs(o.y-s.t)<o.r+6).length*4;
+    const costs=g.spots.map((s,i)=>cost(s)+i*.1-(i===g.b.spot?1.5:0)),i=costs.indexOf(Math.min(...costs)),s=g.spots[i];
+    const b=g.b,ease=b.spot==null||still.matches?1:.1;b.spot=i;put.push(s);
+    b.lx=(b.lx||0)+(s.l-g.x-(b.lx||0))*ease;b.ly=(b.ly||0)+(s.t-g.y-(b.ly||0))*ease;const l=g.x+b.lx,t=g.y+b.ly;
+    cx.globalAlpha=b.on;cx.textAlign='left';cx.lineWidth=4;cx.strokeStyle='#07080b';cx.strokeText(g.text,l,t);cx.fillStyle='#e8ecf2';cx.fillText(g.text,l,t);
   }
   cx.globalAlpha=1;
 }
@@ -302,12 +319,12 @@ let scene='';
 function aim(){
   const ages=inBox?box.ages:scene?scene.split(',').map(Number):[];
   kids.forEach((k,i)=>{k.want=i<ages.length?1:0;if(k.want)k.goal=ages[i]});
-  gran.want=inBox&&box.gran?1:0;mate.want=ex.want=homes===3?1:0;
+  gran.want=inBox&&box.gran?1:0;mate.want=ex.want=mate2.want=homes===3?1:0;
   if(still.matches)settle();
 }
 function settle(){for(let i=0;i<1500;i++)advance(1/60);draw()}
 function show(sec){
-  inBox=sec.id==='yours';const was=homes;homes=+(sec.dataset.homes||0);if(homes&&!was){clock=0;for(const k of kids)k.at=0}
+  inBox=sec.id==='yours';const was=homes;homes=+(sec.dataset.homes||0);if(homes&&!was){clock=WEEK*.65;for(const k of kids)k.at=k.side=k.wait=0}
 if(!inBox){scene=sec.dataset.kids;near=mom.days=dad.days=0}else dials();
   aim();
 }
