@@ -145,7 +145,7 @@ function hold(){            // who gives how much to whom
   for(let n=0;n<40;n++){
     const load=cs.map((_,c)=>ks.reduce((s,_,k)=>s+T[k][c],0));
     T=ks.map((k,i)=>{
-      const s=cs.map((c,j)=>c===k||(c.id[0]==='k'&&c.age-k.age<4)?0:close(c,k)*room(c)*Math.exp(-2*(load[j]-T[i][j])/room(c))*c.on);
+      const s=cs.map((c,j)=>c===k||(c.id[0]==='k'&&c.age-k.age<4)?0:close(c,k)*room(c)*Math.exp(-(load[j]-T[i][j])/room(c))*c.on);
       const sum=s.reduce((a,b)=>a+b,0)||1;
       return s.map((v,j)=>.5*T[i][j]+.5*need(k.age)*k.on*v/sum);
     });
