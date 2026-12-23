@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The physics of growing up</title>
+<meta name="description" content="What if a family moved like bodies in orbit? A small simulation of parents, children and who circles whom.">
+<meta property="og:title" content="The physics of growing up">
+<meta property="og:description" content="What if a family moved like bodies in orbit? A small simulation of parents, children and who circles whom.">
+<meta property="og:url" content="https://alextes.me/growing-up/">
+<link rel="canonical" href="https://alextes.me/growing-up/">
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo Black;src:url(/fonts/archivo-black.woff2) format("woff2");font-display:swap}
+@font-face{font-family:JetBrains Mono;src:url(/fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+@font-face{font-family:Literata;src:url(/fonts/literata.woff2) format("woff2");font-weight:200 900;font-display:swap}
+:root{color-scheme:dark;--bg:#07080b;--ink:#e8ecf2;--dim:#a0a8b7;--rule:#262a35;--warm:#d58ae2;--cool:#35d4c1}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.65 Literata,Georgia,serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2{font-family:"Archivo Black",Helvetica,Arial,sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.02;margin:0;text-wrap:balance}
+h1{font-size:clamp(38px,5vw,68px)}
+h2{font-size:clamp(27px,3vw,38px)}
+p{margin:18px 0 0}
+:focus-visible{outline:2px solid var(--cool);outline-offset:4px}
+#home{position:absolute;z-index:3;top:16px;left:max(6vw,20px);display:inline-flex;align-items:center;min-height:44px;color:var(--dim);text-decoration:none;font:14px/1.6 "JetBrains Mono",ui-monospace,Menlo,monospace}
+#home:hover{color:var(--cool)}
+#stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#story{position:relative;margin-top:-100vh;margin-top:-100svh;pointer-events:none}
+#story section{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;width:min(37vw,470px);margin-left:max(6vw,20px);padding-block:40px;pointer-events:auto}
+#story section:not(#yours){min-height:115vh;min-height:115svh}
+#story section:first-child{min-height:100vh;min-height:100svh}
+.ui{font:14px/1.5 "JetBrains Mono",ui-monospace,Menlo,monospace}
+.ui button,.ui select{font:inherit;color:var(--ink);background:#12151c;border:1px solid var(--rule);min-height:44px;padding:0 14px;cursor:pointer;border-radius:3px}
+.ui select{font-size:16px;padding:0 10px}
+.ui button:hover{border-color:var(--cool)}
+.ui button[aria-pressed=true]{background:var(--cool);border-color:var(--cool);color:#04110f}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}
+.row label{color:var(--dim)}
+#kids{margin-top:22px}
+.kid{display:grid;grid-template-columns:5.2em minmax(0,1fr) 3em 44px;gap:0 12px;align-items:center;padding-top:6px}
+.kid output{text-align:right}
+.kid button{padding:0;border-color:transparent;background:none;color:var(--dim)}
+.kid input{width:100%;height:44px;margin:0;accent-color:var(--cool);background:none}
+.held{grid-column:1/-1;display:flex;height:8px;gap:2px}
+.held i{display:block;transition:width .3s}
+.who{grid-column:1/-1;color:var(--dim);font-size:13px;padding:4px 0 8px}
+#laws{position:relative;background:#0c0e13;border-top:1px solid var(--rule);padding:clamp(48px,8vw,110px) max(6vw,20px)}
+#laws div{max-width:1240px;margin-inline:auto}
+#laws dl{margin:36px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,6vw,90px)}
+dt{font-weight:600;font-size:22px;line-height:1.3}
+dd{margin:8px 0 0;color:#c3c9d4}
+code{display:block;margin-top:12px;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--cool);overflow-wrap:anywhere}
+#laws .end{max-width:660px;margin-top:56px}
+@media(max-width:859px){
+#stage{height:52vh;height:52svh;z-index:2;background:var(--bg);border-bottom:1px solid var(--rule)}
+#story{margin-top:0}
+#story section,#story section:not(#yours),#story section:first-child{width:auto;max-width:600px;margin-inline:max(6vw,20px);min-height:58vh;min-height:58svh;justify-content:flex-start;padding-block:30px 70px}
+#laws dl{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+</head>
+<body>
+<nav><a id="home" href="/">Alex</a></nav>
+<main>
+<div id="stage" role="img" aria-label="Animated drawing of a family as bodies orbiting each other, with contour lines showing the pull of each one"><canvas id="field"></canvas><canvas id="sky"></canvas></div>
+<div id="story">
+<section data-kids="">
+<h1>The physics of growing up</h1>
+<p>Two people meet, and for a while they're a binary star. Neither one is the center. They both circle a point in between, where nobody is.</p>
+</section>
+<section data-kids="0">
+<h2>Then someone moves into the middle</h2>
+<p>A newborn weighs almost nothing, yet both parents start to orbit it. So weight here can't mean size. It has to mean something like need.</p>
+<p>The binary doesn't break. It gets wide and a little faint, because most of the pull that held it is now pointed at the baby.</p>
+</section>
+<section data-kids="3,0">
+<h2>The second one changes the first one's sun</h2>
+<p>This is what I'm noticing in my own family. Both of us gravitate towards the second child, but it's mostly mom and the baby who end up circling each other, close and fast.</p>
+<p>The first child used to live in that spot. There's no room in it now, so they drift, and dad's gravity is what catches them. Same family, two small systems, slowly turning around each other.</p>
+</section>
+<section data-kids="10,0">
+<h2>If the first is already ten</h2>
+<p>With a bigger gap there's much less to rearrange. A ten-year-old needs some holding, but not a whole parent's worth. Both parents can fall towards the baby again, and the oldest moves on a wide orbit of their own.</p>
+</section>
+<section data-kids="13,9,6,3,0">
+<h2>Five kids, two suns</h2>
+<p>Here the numbers stop adding up. Five children need more than two people have. But by now the oldest has some gravity too, and the smaller ones start to be held by a sibling as well.</p>
+<p>From the outside it could look like chaos. I suspect from the inside it's mostly just who's nearest.</p>
+</section>
+<section data-kids="21,18">
+<h2>And then the orbits widen</h2>
+<p>Need fades, a little each year, and every orbit gets longer. Nobody gets flung out. They just take longer to come around.</p>
+<p>What's left in the middle is what was there at the start: two people, circling a point where nobody is. Perhaps a bit closer again.</p>
+</section>
+<section id="yours" data-kids="sandbox">
+<h2>Try your own</h2>
+<div class="ui">
+<div id="kids"></div>
+<div class="row"><button type="button" id="add">Add a child</button><button type="button" id="play" aria-pressed="false">Let time run</button><button type="button" id="gran" aria-pressed="false">Grandparent nearby</button></div>
+<div class="row"><label for="near">Babies lean most on</label><select id="near"><option value="0">mom</option><option value="1">dad</option><option value="2">both equally</option></select></div>
+<div class="row" id="presets"></div>
+</div>
+</section>
+</div>
+<section id="laws"><div>
+<h2>The laws, as far as I've got</h2>
+<dl>
+<div><dt>Weight is need, not size</dt><dd>The smallest body bends space the most. Its pull fades as it grows up, quickly at first and then slowly.</dd><code>need = 1.5 · e^(−age / 5.5)</code></div>
+<div><dt>Attention is finite</dt><dd>A parent has one parent's worth to give. What one child takes, the next one can't have, so children settle where there's still room.</dd><code>share ∝ closeness · what's left over</code></div>
+<div><dt>Held closely, orbiting fast</dt><dd>More attention means a shorter, quicker orbit. Less means a longer, slower one. This part is almost Kepler.</dd><code>speed around ∝ distance^(−3/2)</code></div>
+<div><dt>Growing up is gaining gravity</dt><dd>Somewhere around six, a child starts to be able to hold someone smaller. By their teens they can be a small sun.</dd><code>needs a gap of at least four years</code></div>
+</dl>
+<p class="end">None of the scenes above are choreographed. You're seeing these rules run. The only thing I put in by hand is that a new baby leans more on one parent, and the first child moving over to the other one follows from that. The numbers are made up, though, and families are surely stranger than four laws. If yours moves differently, I'd love to hear how (:</p>
+</div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),stage=$('stage'),field=$('field'),sky=$('sky'),cx=sky.getContext('2d');
+const TINT=['#d58ae2','#35d4c1','#93a0ff'],KID=['#fff3d6','#ffc46b','#ff8f7a','#b9e37c','#8cc8ff','#f2a6c9'];
+const NAMES=['first','second','third','fourth','fifth','sixth'];
+const still=matchMedia('(prefers-reduced-motion: reduce)'),stacked=matchMedia('(max-width:859px)');
+const smooth=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const body=(id,name,tint)=>({id,name,tint,x:0,y:0,vx:0,vy:0,age:30,goal:30,on:0,want:0,m:1,trail:[]});
+const mom=body('m','mom',TINT[0]),dad=body('d','dad',TINT[1]),gran=body('g','grandparent',TINT[2]);
+const kids=NAMES.map((n,i)=>body('k'+i,n,KID[i]));
+const all=[mom,dad,gran,...kids];
+mom.on=mom.want=dad.on=dad.want=1;mom.x=-.6;dad.x=.6;mom.vy=-.5;dad.vy=.5;
+let near=0,box={ages:[4,1],gran:false},inBox=false,playing=false;
+
+// --- the laws ---
+const need=a=>1.5*Math.exp(-a/5.5);
+const room=b=>b===mom||b===dad?1:b===gran?.6:.6*smooth(5,14,b.age)*(1-smooth(17,22,b.age));
+const close=(c,k)=>{
+  if(c===gran)return .5;
+  if(c!==mom&&c!==dad)return .7;
+  const lean=near===2?.9:c===(near?dad:mom)?1.8:0;
+  return 1+lean*Math.exp(-k.age/1.5);
+};
+function hold(){            // who gives how much to whom
+  const ks=kids.filter(k=>k.on>.01),cs=[mom,dad,gran,...ks].filter(c=>c.on>.01&&room(c)>.01);
+  let T=ks.map(k=>cs.map(()=>0));
+  for(let n=0;n<40;n++){
+    const load=cs.map((_,c)=>ks.reduce((s,_,k)=>s+T[k][c],0));
+    T=ks.map((k,i)=>{
+      const s=cs.map((c,j)=>c===k||(c.id[0]==='k'&&c.age-k.age<4)?0:close(c,k)*Math.max(.08,room(c)-(load[j]-T[i][j]))*c.on);
+      const sum=s.reduce((a,b)=>a+b,0)||1;
+      return s.map((v,j)=>.5*T[i][j]+.5*need(k.age)*k.on*v/sum);
+    });
+  }
+  return{ks,cs,T};
+}
+let bonds=[],held=null;
+function relate(){
+  held=hold();const{ks,cs,T}=held,W=new Map(),put=(a,b,w)=>{const k=[a.id,b.id].sort().join();W.set(k,{a,b,w:Math.min(1,(W.get(k)?.w||0)+w)})};
+  const left=c=>{const j=cs.indexOf(c);return Math.max(0,1-ks.reduce((s,_,k)=>s+T[k][j],0))};
+  put(mom,dad,.1+.75*Math.sqrt(left(mom)*left(dad)));
+  if(gran.on>.01){put(gran,mom,.07*gran.on);put(gran,dad,.07*gran.on)}
+  ks.forEach((k,i)=>cs.forEach((c,j)=>{if(T[i][j]>.004)put(c,k,T[i][j])}));
+  ks.forEach((a,i)=>ks.slice(i+1).forEach(b=>put(a,b,(.03+.12*Math.exp(-Math.abs(a.age-b.age)/3))*a.on*b.on)));
+  bonds=[...W.values()];
+  for(const b of all)b.m=b.id[0]==='k'?Math.max(.05,b.on)*(.45+1.1*need(b.age)):Math.max(.05,b.on);
+}
+
+// --- the motion ---
+const live=()=>all.filter(b=>b.on>.01);
+function step(h){
+  for(const b of all){
+    if(b.want&&b.on<=.01&&b.id[0]==='k'){b.x=(mom.x+dad.x)/2+.02;b.y=(mom.y+dad.y)/2;b.vx=(mom.vx+dad.vx)/2;b.vy=(mom.vy+dad.vy)/2;b.age=b.goal;b.trail=[]}
+    if(b.want&&b.on<=.01&&b===gran){b.x=mom.x+2.5;b.y=mom.y+1.5;b.vx=b.vy=0;b.trail=[]}
+    b.on+=(b.want-b.on)*(1-Math.exp(-h*1.4));if(!b.want&&b.on<.01)b.on=0;
+    b.age+=(b.goal-b.age)*(1-Math.exp(-h*1.1));b.ax=b.ay=0;
+  }
+  const L=live();
+  for(const{a,b,w}of bonds){
+    const dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||.001,ux=dx/d,uy=dy/d;
+    const len=.85*Math.max(.02,w)**-.42,turn=1.15*len**-1.5*len,k=w**1.4;
+    const rv=(b.vx-a.vx)*ux+(b.vy-a.vy)*uy,tv=-(b.vx-a.vx)*uy+(b.vy-a.vy)*ux;
+    const fr=k*(-7*Math.max(-2,Math.min(2,d-len))-2.4*rv),ft=k*2.4*(turn-tv);
+    const fx=fr*ux-ft*uy,fy=fr*uy+ft*ux;
+    b.ax+=fx/b.m;b.ay+=fy/b.m;a.ax-=fx/a.m;a.ay-=fy/a.m;
+  }
+  for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+    const a=L[i],b=L[j],dx=b.x-a.x,dy=b.y-a.y,q=dx*dx+dy*dy+.04,d=Math.sqrt(q),f=.16*a.on*b.on/q;
+    b.ax+=f*dx/d/b.m;b.ay+=f*dy/d/b.m;a.ax-=f*dx/d/a.m;a.ay-=f*dy/d/a.m;
+  }
+  let X=0,Y=0,U=0,V=0,M=0;
+  for(const b of L){b.vx+=b.ax*h;b.vy+=b.ay*h;b.x+=b.vx*h;b.y+=b.vy*h;X+=b.x*b.m;Y+=b.y*b.m;U+=b.vx*b.m;V+=b.vy*b.m;M+=b.m}
+  for(const b of L){b.x-=X/M*.04;b.y-=Y/M*.04;b.vx-=U/M*.04;b.vy-=V/M*.04}
+}
+let tick=0,reach=1.4;
+function advance(h){
+  if(playing&&inBox){box.ages=box.ages.map(a=>Math.min(25,a+h*.8));if(box.ages.every(a=>a>=25))setPlay(false);aim();readout()}
+  if(tick%4===0)relate();
+  step(h);
+  if(tick++%3===0)for(const b of live()){b.trail.push(b.x,b.y);if(b.trail.length>300)b.trail.splice(0,2)}
+  const far=Math.max(1,...live().map(b=>Math.hypot(b.x,b.y)*Math.min(1,b.on*2)));
+  reach+=(far-reach)*(1-Math.exp(-h*(far>reach?2.2:.5)));
+}
+
+// --- the drawing ---
+const gl=field.getContext('webgl2',{antialias:false});let U=null;
+if(gl){
+  const vs=`#version 300 es
+in vec2 p;void main(){gl_Position=vec4(p,0.,1.);}`,fs=`#version 300 es
+precision highp float;out vec4 o;uniform vec2 res,mid;uniform float unit;uniform int n;uniform vec4 b[9];uniform vec3 c[9];
+void main(){
+ vec2 q=(gl_FragCoord.xy-mid)/unit;float f=0.,w=0.;vec3 t=vec3(0.);
+ for(int i=0;i<n;i++){vec2 d=q-b[i].xy;float r=dot(d,d)+.012;f+=b[i].z/sqrt(r);float g=b[i].z/r;t+=c[i]*g;w+=g;}
+ t/=max(w,1e-4);
+ float s=log2(max(f,1e-3))*7.;
+ float l=1.-smoothstep(.35,1.5,abs(fract(s)-.5)/max(fwidth(s),1e-4));
+ l*=1.-smoothstep(.25,.6,fwidth(s));
+ float deep=smoothstep(.6,9.,f);
+ float fade=1.-smoothstep(.55,1.9,length(q)/1.25);
+ o=vec4(vec3(.027,.031,.043)+t*(l*(.16+.5*deep)+.16*deep)*fade,1.);
+}`;
+  const pr=gl.createProgram();
+  for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(h));gl.attachShader(pr,h)}
+  gl.linkProgram(pr);gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  const p=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(p);gl.vertexAttribPointer(p,2,gl.FLOAT,false,0,0);
+  U=Object.fromEntries(['res','mid','unit','n','b','c'].map(k=>[k,gl.getUniformLocation(pr,k)]));
+}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+let W=0,H=0,D=1;
+function draw(){
+  if(!W)return;
+  const s=stacked.matches,mx=s?W/2:W*.7,my=H/2,span=s?Math.min(W/2,H/2)-34:Math.min(W*.28,H/2)-34,z=span/reach,L=live();
+  if(gl){
+    const k=field.width/W,B=new Float32Array(36),C=new Float32Array(27);
+    L.forEach((b,i)=>{B.set([b.x/reach,-b.y/reach,b.m*b.on,0],i*4);C.set(rgb(b.tint),i*3)});
+    gl.viewport(0,0,field.width,field.height);gl.uniform2f(U.res,field.width,field.height);
+    gl.uniform2f(U.mid,mx*k,(H-my)*k);gl.uniform1f(U.unit,span*k);gl.uniform1i(U.n,L.length);
+    gl.uniform4fv(U.b,B);gl.uniform3fv(U.c,C);gl.drawArrays(gl.TRIANGLES,0,3);
+  }
+  cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';cx.lineJoin='round';
+  const px=x=>mx+x*z,py=y=>my+y*z;
+  for(const b of L){                                   // where they've been
+    const t=b.trail,n=t.length/2;cx.strokeStyle=b.tint;
+    for(let g=0;g<12;g++){
+      const i0=Math.floor(g*n/12),i1=Math.min(n-1,Math.floor((g+1)*n/12));if(i1<=i0)continue;
+      cx.globalAlpha=b.on*((g+1)/12)**1.6*.75;cx.lineWidth=.6+1.8*(g+1)/12;cx.beginPath();
+      for(let i=i0;i<=i1;i++)cx.lineTo(px(t[i*2]),py(t[i*2+1]));
+      if(g===11)cx.lineTo(px(b.x),py(b.y));cx.stroke();
+    }
+  }
+  for(const{a,b,w}of bonds)if(w>.22){                  // shared centers of gravity
+    const f=b.m/(a.m+b.m),x=px(a.x+(b.x-a.x)*f),y=py(a.y+(b.y-a.y)*f);
+    cx.globalAlpha=Math.min(1,(w-.22)*2.5)*Math.min(a.on,b.on)*.8;cx.strokeStyle='#e8ecf2';cx.lineWidth=1;
+    cx.setLineDash([2,5]);cx.beginPath();cx.moveTo(px(a.x),py(a.y));cx.lineTo(px(b.x),py(b.y));cx.stroke();cx.setLineDash([]);
+    cx.beginPath();cx.moveTo(x-5,y);cx.lineTo(x+5,y);cx.moveTo(x,y-5);cx.lineTo(x,y+5);cx.stroke();
+  }
+  cx.font='13px "JetBrains Mono",ui-monospace,monospace';cx.textBaseline='middle';
+  const big=Math.min(1.25,Math.max(.8,span/230));
+  for(const b of L){
+    const x=px(b.x),y=py(b.y),r=big*b.on*(b.id[0]==='k'?5.5+8.5*smooth(0,18,b.age):15);
+    cx.globalAlpha=1;const g=cx.createRadialGradient(x-r*.4,y-r*.45,r*.1,x,y,r*1.05);
+    g.addColorStop(0,'#fff');g.addColorStop(.35,b.tint);g.addColorStop(1,'#07080b');
+    cx.fillStyle=g;cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();
+    cx.globalAlpha=.9;cx.strokeStyle=b.tint;cx.lineWidth=1;cx.stroke();
+    const text=b.id[0]==='k'?`${b.name}, ${Math.round(b.age)}`:b.name,w=cx.measureText(text).width;
+    const right=x+r+9+w<W-6;cx.globalAlpha=b.on;cx.textAlign=right?'left':'right';
+    const lx=right?x+r+9:x-r-9;cx.lineWidth=4;cx.strokeStyle='#07080b';cx.strokeText(text,lx,y);cx.fillStyle='#e8ecf2';cx.fillText(text,lx,y);
+  }
+  cx.globalAlpha=1;
+}
+
+// --- scenes and the sandbox ---
+let scene='';
+function aim(){
+  const ages=inBox?box.ages:scene?scene.split(',').map(Number):[];
+  kids.forEach((k,i)=>{k.want=i<ages.length?1:0;if(k.want)k.goal=ages[i]});
+  gran.want=inBox&&box.gran?1:0;
+  if(still.matches)settle();
+}
+function settle(){for(let i=0;i<1500;i++)advance(1/60);draw()}
+function show(sec){
+  inBox=sec.id==='yours';if(!inBox){scene=sec.dataset.kids;near=0}else near=+$('near').value;
+  aim();
+}
+const say=()=>kids.map((k,i)=>{                         // ideal shares at the sliders' ages
+  if(!held)return[];const r=held.ks.indexOf(k);if(r<0)return[];
+  const s=held.T[r],sum=s.reduce((a,b)=>a+b,0)||1;
+  return held.cs.map((c,j)=>({c,p:s[j]/sum})).filter(e=>e.p>.03).sort((a,b)=>b.p-a.p);
+});
+function readout(){
+  const S=say();
+  box.ages.forEach((a,i)=>{
+    const el=$('kids').children[i];if(!el)return;
+    const inp=el.querySelector('input');if(document.activeElement!==inp||playing)inp.value=a;
+    el.querySelector('output').textContent=Math.floor(a)+' yr';
+    el.querySelector('.held').innerHTML=S[i].map(e=>`<i style="width:${e.p*100}%;background:${e.c.tint}"></i>`).join('');
+    el.querySelector('.who').textContent=S[i].length?'held by '+S[i].map(e=>`${e.c.name} ${Math.round(e.p*100)}%`).join(', '):'';
+  });
+}
+function build(){
+  $('kids').innerHTML=box.ages.map((a,i)=>`<div class="kid"><label for="age${i}">${NAMES[i]}</label><input id="age${i}" type="range" min="0" max="25" step="0.5" value="${a}"><output for="age${i}"></output><button type="button" aria-label="Remove the ${NAMES[i]} child">✕</button><div class="held"></div><div class="who"></div></div>`).join('');
+  [...$('kids').children].forEach((el,i)=>{
+    el.querySelector('input').oninput=e=>{setPlay(false);box.ages[i]=+e.target.value;sync()};
+    el.querySelector('button').onclick=()=>{box.ages.splice(i,1);build();sync()};
+  });
+  $('add').disabled=box.ages.length>=6;$('gran').setAttribute('aria-pressed',box.gran);readout();
+}
+function sync(){inBox=true;near=+$('near').value;aim();readout()}
+function setPlay(v){playing=v;$('play').setAttribute('aria-pressed',v);$('play').textContent=v?'Pause':'Let time run'}
+$('add').onclick=()=>{if(box.ages.length<6){box.ages.push(0);build();sync()}};
+$('play').onclick=()=>{
+  if(!playing&&box.ages.length&&box.ages.every(a=>a>=25)){const m=Math.min(...PRE_LAST);box.ages=PRE_LAST.map(a=>a-m)}
+  if(still.matches){box.ages=box.ages.map(a=>Math.min(25,a+2));sync();return}
+  setPlay(!playing&&box.ages.length>0);sync()};
+$('gran').onclick=()=>{box.gran=!box.gran;build();sync()};
+$('near').onchange=sync;
+let PRE_LAST=[4,1];
+$('presets').innerHTML=[['Twins','0,0'],['Close together','4,2,0'],['Late surprise','15,12,0'],['Six of them','15,12,9,6,3,0']].map(([t,a])=>`<button type="button" data-a="${a}">${t}</button>`).join('');
+$('presets').onclick=e=>{const a=e.target.dataset?.a;if(a){setPlay(false);box.ages=a.split(',').map(Number);PRE_LAST=[...box.ages];build();sync()}};
+
+let watch=null;
+function observe(){
+  watch?.disconnect();
+  watch=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)show(e.target)},{rootMargin:stacked.matches?'-74% 0px -25% 0px':'-50% 0px -49% 0px'});
+  document.querySelectorAll('#story section').forEach(s=>watch.observe(s));
+}
+stacked.addEventListener('change',observe);
+const size=new ResizeObserver(()=>{
+  W=stage.clientWidth;H=stage.clientHeight;D=Math.min(devicePixelRatio,2);
+  sky.width=W*D;sky.height=H*D;const d=Math.min(D,1.5);field.width=W*d;field.height=H*d;draw();
+});
+let frame=0,last=0,seen=true,n=0;
+function loop(t){
+  frame=0;const steps=Math.min(4,Math.max(1,Math.round((t-last)/16.7)));last=t;
+  for(let i=0;i<steps;i++)advance(1/60);
+  draw();if(inBox&&n++%10===0)readout();run();
+}
+function run(){if(!frame&&seen&&!still.matches)frame=requestAnimationFrame(loop)}
+const vis=new IntersectionObserver(([e])=>{seen=e.isIntersecting;run()});
+still.addEventListener('change',run);
+const start=()=>{
+  build();for(let i=0;i<500;i++)advance(1/60);
+  observe();size.observe(stage);vis.observe(stage);run();
+};
+start();
+document.fonts?.ready.then(()=>draw());
+}
+</script>
+</body>
+</html>

@@ -16,6 +16,7 @@ const links = [
   ["Telegram", "https://t.me/smilingalex"],
 ];
 const projects = [
+  ["growing up", "/growing-up/", "the physics of family life, in orbits"],
   ["braid", "https://github.com/alextes/braid", "issue tracker for agents, inside your repo"],
   ["ava", "https://github.com/alextes/ava", "personal AI assistant, over Telegram"],
   ["sim", "https://github.com/alextes/sim", "simulated 4X universe"],
@@ -93,7 +94,14 @@ for (const [path, text] of Object.entries(out)) {
   await mkdir(dirname(`dist/${path}`), { recursive: true });
   await writeFile(`dist/${path}`, text);
 }
+// Standalone pages: complete HTML files, the file name is the URL.
+const pages = (await readdir("pages")).filter((f) => f.endsWith(".html"));
+for (const f of pages) {
+  const dir = `dist/${f.slice(0, -5)}`;
+  await mkdir(dir, { recursive: true });
+  await cp(`pages/${f}`, `${dir}/index.html`);
+}
 for (const f of ["site.css", "waves.js", "_headers"]) await cp(`src/${f}`, `dist/${f}`);
 await cp("src/fonts", "dist/fonts", { recursive: true });
 await cp("favicon.ico", "dist/favicon.ico");
-console.log(`built ${Object.keys(out).length} files, ${posts.length} post(s)${drafts ? ", drafts included" : ""}`);
+console.log(`built ${Object.keys(out).length + pages.length} files, ${posts.length} post(s)${drafts ? ", drafts included" : ""}`);

@@ -4,6 +4,7 @@ My personal site: plain static files, built with one small script.
 
 - `src/`: stylesheet, fonts and the wave drawing
 - `posts/`: one Markdown file per post, the file name is the URL
+- `pages/`: standalone HTML pages with their own styles and script, the file name is the URL
 - `build.mjs`: page templates, links and the project list
 
 A post starts with:
