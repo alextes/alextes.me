@@ -126,7 +126,7 @@ code{display:block;margin-top:12px;font:14px/1.5 "JetBrains Mono",ui-monospace,m
 <section id="laws"><div>
 <h2>The laws, as far as I've got</h2>
 <dl>
-<div><dt>Weight is need, not size</dt><dd>The smallest body bends space the most. Its pull fades as it grows up, quickly at first and then slowly.</dd><code>need = 1.5 · e^(−age / 5.5)</code></div>
+<div><dt>Weight is need, not size</dt><dd>The smallest body bends space the most, because it needs the most care. That fades quickly. Meanwhile its world opens up, with more to tell and more to ask. From around eight, more and more of that happens without you.</dd><code>need = care, fading fast + world, fullest from two to eight</code></div>
 <div><dt>Attention is finite</dt><dd>A parent has one parent's worth to give. What one child takes, the next one can't have, so children settle where there's still room. Work draws on the same parent. And a parent can only hold who's there: with two homes, that changes every week.</dd><code>share ∝ closeness · what's left over</code></div>
 <div><dt>Held closely, orbiting fast</dt><dd>More attention means a shorter, quicker orbit. Less means a longer, slower one. This part is almost Kepler.</dd><code>speed around ∝ distance^(−3/2)</code></div>
 <div><dt>Growing up is gaining gravity</dt><dd>Somewhere around six, a child starts to be able to hold someone smaller. By their teens they can be a small sun.</dd><code>needs a gap of at least four years</code></div>
@@ -149,7 +149,7 @@ mom.on=mom.want=dad.on=dad.want=1;mom.days=dad.days=0;mom.x=-.6;dad.x=.6;mom.vy=
 let near=0,box={ages:[4,1],gran:false},inBox=false,playing=false;
 
 // --- the laws ---
-const need=a=>1.5*Math.exp(-a/5.5);
+const care=a=>1.5*Math.exp(-a/1.5),world=a=>.75*smooth(0,4,a)/(1+(a/9)**4),need=a=>care(a)+world(a);
 const room=b=>b===mom||b===dad||b===mate||b===ex||b===mate2?1:b===gran?.6:.6*smooth(5,14,b.age)*(1-smooth(17,22,b.age));
 const job=b=>.1*(b.days||0);   // a working day a week is a tenth of a parent
 // after a split a child is held by whoever is there this week, and a little by the parent who isn't
@@ -362,7 +362,7 @@ $('play').onclick=()=>{
 $('gran').onclick=()=>{box.gran=!box.gran;build();sync()};
 $('near').onchange=$('wm').oninput=$('wd').oninput=sync;
 let PRE_LAST=[4,1];
-$('presets').innerHTML=[['Twins','0,0'],['Close together','4,2,0'],['Late surprise','15,12,0'],['Six of them','15,12,9,6,3,0']].map(([t,a])=>`<button type="button" data-a="${a}">${t}</button>`).join('');
+$('presets').innerHTML=[['Twins','0,0'],['One, then twins','4,0,0'],['Close together','4,2,0'],['Late surprise','15,12,0'],['Six of them','15,12,9,6,3,0']].map(([t,a])=>`<button type="button" data-a="${a}">${t}</button>`).join('');
 $('presets').onclick=e=>{const a=e.target.dataset?.a;if(a){setPlay(false);box.ages=a.split(',').map(Number);PRE_LAST=[...box.ages];build();sync()}};
 
 let watch=null;
